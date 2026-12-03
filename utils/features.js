@@ -3,11 +3,22 @@ import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import { v4 as uuid } from "uuid";
 import { v2 as cloudinary } from "cloudinary";
+import dotenv from "dotenv";
 import { getBase64, getSockets } from "../lib/helper.js";
+
+dotenv.config();
+
+const jwtCookieExpiresInDays = Number(
+  process.env.JWT_COOKIE_EXPIRES_IN || 15
+);
+
+if (!Number.isFinite(jwtCookieExpiresInDays) || jwtCookieExpiresInDays <= 0) {
+  throw new Error("JWT_COOKIE_EXPIRES_IN must be a positive number of days");
+}
 
 // ✅ Cookie options
 const cookieOptions = {
-  maxAge: 15 * 24 * 60 * 60 * 1000, // 15 days
+  maxAge: jwtCookieExpiresInDays * 24 * 60 * 60 * 1000,
   sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
@@ -24,7 +35,7 @@ const connectDB = (uri) => {
 // ✅ Send cookie + JWT token
 const sendToken = (res, user, code, message) => {
   const token = jwt.sign({ _id: user._id }, process.env.JWT_SECRET, {
-    expiresIn: "15d",
+    expiresIn: process.env.JWT_EXPIRES_IN || "15d",
   });
 
   return res

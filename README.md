@@ -14,6 +14,8 @@ Express, MongoDB, Cloudinary, and Socket.IO backend for ChatApp.
 | --- | --- |
 | `MONGO_URI` | MongoDB connection string |
 | `JWT_SECRET` | Secret used to sign and verify authentication tokens |
+| `JWT_EXPIRES_IN` | Authentication token lifetime (default: `15d`) |
+| `JWT_COOKIE_EXPIRES_IN` | Authentication cookie lifetime in days (default: `15`) |
 | `ADMIN_SECRET_KEY` | Admin login key |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
@@ -21,6 +23,7 @@ Express, MongoDB, Cloudinary, and Socket.IO backend for ChatApp.
 | `CLIENT_URL` | Exact frontend origin allowed by HTTP and Socket.IO CORS |
 | `NODE_ENV` | Set to `production` when deployed |
 | `PORT` | Local server port; hosting providers set this automatically |
+| `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_HOST`, `EMAIL_PORT` | Reserved for email integration; the current backend does not send email |
 
 Never commit `.env` or paste secret values into source control.
 
