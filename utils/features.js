@@ -16,12 +16,16 @@ if (!Number.isFinite(jwtCookieExpiresInDays) || jwtCookieExpiresInDays <= 0) {
   throw new Error("JWT_COOKIE_EXPIRES_IN must be a positive number of days");
 }
 
+
+const isProd = (process.env.NODE_ENV || "").toLowerCase() === "production";
+
+
 // ✅ Cookie options
 const cookieOptions = {
   maxAge: jwtCookieExpiresInDays * 24 * 60 * 60 * 1000,
-  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  sameSite: isProd ? "none" : "lax",
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: isProd,
 };
 
 // ✅ Connect MongoDB

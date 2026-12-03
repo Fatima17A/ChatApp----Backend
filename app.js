@@ -30,6 +30,7 @@ cloudinary.config({
 console.log("✅ Cloudinary connected:", process.env.CLOUDINARY_CLOUD_NAME);
 
 const app = express();
+app.set("trust proxy", 1);
 
 // ✅ Middlewares
 app.use(express.json());
