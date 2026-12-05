@@ -192,7 +192,44 @@ const getMyNotifications = TryCatch(async (req, res) => {
   });
 });
 
-const getMyFriends = TryCatch(async (req, res) => {
+// const getMyFriends = TryCatch(async (req, res) => {
+//   const chatId = req.query.chatId;
+
+//   const chats = await Chat.find({
+//     members: req.user,
+//     groupChat: false,
+//   }).populate("members", "name avatar");
+
+//   const friends = chats.map(({ members }) => {
+//     const otherUser = getOtherMember(members, req.user);
+
+//     return {
+//       _id: otherUser._id,
+//       name: otherUser.name,
+//       avatar: otherUser.avatar.url,
+//     };
+//   });
+
+//   if (chatId) {
+//     const chat = await Chat.findById(chatId);
+
+//     const availableFriends = friends.filter(
+//       (friend) => !chat.members.includes(friend._id)
+//     );
+
+//     return res.status(200).json({
+//       success: true,
+//       friends: availableFriends,
+//     });
+//   } else {
+//     return res.status(200).json({
+//       success: true,
+//       friends,
+//     });
+//   }
+// });
+
+const getMyFriends = TryCatch(async (req, res, next) => {
   const chatId = req.query.chatId;
 
   const chats = await Chat.find({
@@ -200,33 +237,31 @@ const getMyFriends = TryCatch(async (req, res) => {
     groupChat: false,
   }).populate("members", "name avatar");
 
-  const friends = chats.map(({ members }) => {
-    const otherUser = getOtherMember(members, req.user);
+  const friends = chats
+    .map(({ members }) => {
+      const otherUser = getOtherMember(members, req.user);
+      if (!otherUser) return null; // skip broken chats
 
-    return {
-      _id: otherUser._id,
-      name: otherUser.name,
-      avatar: otherUser.avatar.url,
-    };
-  });
+      return {
+        _id: otherUser._id,
+        name: otherUser.name,
+        avatar: otherUser.avatar?.url,
+      };
+    })
+    .filter(Boolean);
 
   if (chatId) {
     const chat = await Chat.findById(chatId);
+    if (!chat) return next(new ErrorHandler("Chat not found", 404));
 
     const availableFriends = friends.filter(
       (friend) => !chat.members.includes(friend._id)
     );
 
-    return res.status(200).json({
-      success: true,
-      friends: availableFriends,
-    });
-  } else {
-    return res.status(200).json({
-      success: true,
-      friends,
-    });
+    return res.status(200).json({ success: true, friends: availableFriends });
   }
+
+  return res.status(200).json({ success: true, friends });
 });
 
 export {
